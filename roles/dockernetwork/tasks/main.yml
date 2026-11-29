@@ -1,0 +1,13 @@
+---
+- name: Create docker frontend network
+  become: true
+  community.docker.docker_network:
+    name: frontend
+    state: present
+
+- name: Create docker backend network
+  become: true
+  community.docker.docker_network:
+    name: backend
+    internal: false
+    state: present
