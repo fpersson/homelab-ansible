@@ -1,21 +1,23 @@
 ---
 # tasks file for roles/update
+- name: Check supported distribution
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] in ['openSUSE Leap', 'openSUSE Tumbleweed', 'openSUSE Tumbleweed-Slowroll', 'openSUSE MicroOS']
+    fail_msg: "Unsupported distribution for the update role: {{ ansible_facts['distribution'] }}"
 
-# Update the package on host, only useful with Leap; for TW/SR use dup
-- name: Update the package on host
+- name: Update packages on openSUSE Leap
   become: true
   community.general.zypper:
     name: "*"
     state: latest
     update_cache: true
-  when: ansible_facts["distribution"] == "openSUSE Leap"
+  when: ansible_facts['distribution'] == 'openSUSE Leap'
 
-# Do distupgrade on host, recommended method to update the TW family
-- name: Do distupgrade on host
+- name: Upgrade packages on rolling openSUSE distributions
   become: true
   community.general.zypper:
     name: "*"
     state: dist-upgrade
-    allow_vendor_change: true
     update_cache: true
-  when: ansible_facts["distribution"] in ["openSUSE Tumbleweed", "openSUSE Tumbleweed-Slowroll", "openSUSE MicroOS"]
+  when: ansible_facts['distribution'] in ['openSUSE Tumbleweed', 'openSUSE Tumbleweed-Slowroll', 'openSUSE MicroOS']

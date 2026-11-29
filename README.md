@@ -1,5 +1,7 @@
 # ansible-homelab
 
+[![ansible-lint](https://github.com/fpersson/homelab-ansible/actions/workflows/push.yml/badge.svg)](https://github.com/fpersson/homelab-ansible/actions/workflows/push.yml)
+
 Ansible playbooks and roles for managing my homelab. The inventory is kept in
 the separate, private `homelab-inventory` repository.
 
@@ -36,13 +38,16 @@ ansible-playbook \
 
 The update operation is selected automatically based on the distribution:
 
-- openSUSE Leap uses `zypper update`.
-- openSUSE Tumbleweed and MicroOS use `zypper dup`.
+- openSUSE Leap uses `zypper up`.
+- openSUSE Tumbleweed, Tumbleweed-Slowroll and MicroOS use `zypper dup`.
 
 Use `--limit HOST_OR_GROUP` to target a specific host or inventory group.
 
 ## Roles
 
+- `hostname` sets each host's system hostname to its Ansible host name.
+- `docker` installs Docker and starts its service on supported hosts.
+- `cockpit` installs and starts Cockpit, with optional gateway host configuration.
 - `ping` checks host connectivity and configured SSH access.
 - `update` updates packages or performs a distribution upgrade.
 - `reboot` reboots hosts and waits for them to become available again.

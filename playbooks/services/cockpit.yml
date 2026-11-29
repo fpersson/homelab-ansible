@@ -1,0 +1,7 @@
+---
+- name: Deploy Cockpit
+  hosts: all
+  become: true
+  roles:
+    - role: cockpit
+      tags: cockpit

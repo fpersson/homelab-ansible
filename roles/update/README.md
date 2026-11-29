@@ -1,12 +1,12 @@
 # Update role
 
-Updates packages on SUSE hosts with `zypper`. The operation is selected
-automatically based on the distribution.
+Updates installed packages with `community.general.zypper`. The role requires
+gathered Ansible facts and fails on unsupported distributions.
 
 ## Example
 
 ```bash
-ansible-run playbooks/update.yml
+ansible-run playbooks/update.yml --limit HOST_OR_GROUP
 ```
 
 ## Example role
@@ -21,11 +21,10 @@ ansible-run playbooks/update.yml
 
 ## Update behavior
 
-- openSUSE Leap uses `zypper update` to install the latest packages.
-- openSUSE Tumbleweed and MicroOS use `zypper dup` for a distribution upgrade.
+- openSUSE Leap uses `zypper up` to install the latest packages.
+- openSUSE Tumbleweed, Tumbleweed-Slowroll and MicroOS use `zypper dup` for a
+	distribution upgrade.
+- On MicroOS, the module runs the update transactionally; a reboot activates the
+	changes.
 
-Run the playbook without tags:
-
-```bash
-ansible-playbook playbooks/update.yml
-```
+The update playbook reboots selected hosts after updating them.
