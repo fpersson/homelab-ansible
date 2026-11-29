@@ -1,0 +1,7 @@
+---
+- name: Deploy testservice
+  hosts: testservice_hosts
+  become: true
+  roles:
+    - role: testservice
+      tags: testservice

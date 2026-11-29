@@ -1,0 +1,6 @@
+---
+# defaults file for roles/testservice
+testservice_name: testservice
+testservice_dir: /opt/testservice
+testservice_image: "puppy4261/testservice:1.0.3"
+testservice_remove: false

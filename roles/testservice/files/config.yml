@@ -1,0 +1,5 @@
+version: '1.0'
+settings:
+  spam:
+    interval: 1000
+    enabled: true
