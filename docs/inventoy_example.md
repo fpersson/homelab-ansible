@@ -47,6 +47,15 @@ all:
       hosts:
         worker-01:
         worker-02:
+
+        homepage:
+      hosts:
+        worker-01:
+
+    testservice_hosts:
+      hosts:
+        worker-02:
+        worker-03:
 ```
 
 A host can belong to more than one group. In this example, the worker hosts are members of both `worker_nodes` and `deploy_monitoring_agent`.

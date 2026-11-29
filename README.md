@@ -47,6 +47,7 @@ Use `--limit HOST_OR_GROUP` to target a specific host or inventory group.
 
 - `hostname` sets each host's system hostname to its Ansible host name.
 - `docker` installs Docker and starts its service on supported hosts.
+- `testservice` deploys a monitoring test service using the `testservice_hosts` group.
 - `cockpit` installs and starts Cockpit, with optional gateway host configuration.
 - `ping` checks host connectivity and configured SSH access.
 - `update` updates packages or performs a distribution upgrade.

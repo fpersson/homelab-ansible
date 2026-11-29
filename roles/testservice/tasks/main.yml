@@ -1,0 +1,57 @@
+---
+# tasks file for roles/testservice
+- name: Remove testservice
+  become: true
+  when: remove | default(testservice_remove) | bool
+  block:
+    - name: Check if testservice Compose file exists
+      ansible.builtin.stat:
+        path: "{{ testservice_dir }}/docker-compose.yml"
+      register: testservice_compose_file
+
+    - name: Stop and remove testservice container and image
+      community.docker.docker_compose_v2:
+        project_src: "{{ testservice_dir }}"
+        state: absent
+        remove_images: all
+        remove_orphans: true
+      when: testservice_compose_file.stat.exists
+
+    - name: Remove testservice directory and configuration
+      ansible.builtin.file:
+        path: "{{ testservice_dir }}"
+        state: absent
+
+- name: Deploy testservice
+  when: not (remove | default(testservice_remove) | bool)
+  block:
+    - name: Create testservice directory
+      become: true
+      ansible.builtin.file:
+        path: "{{ testservice_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Template docker compose
+      become: true
+      ansible.builtin.template:
+        src: docker-compose.yml.j2
+        dest: "{{ testservice_dir }}/docker-compose.yml"
+        mode: "0644"
+
+    - name: Copy config.yml
+      become: true
+      ansible.builtin.copy:
+        src: config.yml
+        dest: "{{ testservice_dir }}/config.yml"
+        mode: "0644"
+
+    - name: Pull testservice image
+      community.docker.docker_compose_v2_pull:
+        project_src: "{{ testservice_dir }}"
+
+    - name: Start testservice
+      community.docker.docker_compose_v2:
+        project_src: "{{ testservice_dir }}"
+        state: present
+        remove_orphans: true

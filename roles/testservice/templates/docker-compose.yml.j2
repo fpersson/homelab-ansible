@@ -1,0 +1,10 @@
+services:
+  {{ testservice_name }}:
+    image: "{{ testservice_image }}"
+    container_name: "{{ testservice_name }}"
+    restart: unless-stopped
+    volumes:
+      - ./config.yml:/config.yml:ro
+    ports:
+      - 5000:5000
+    command: /testservice
