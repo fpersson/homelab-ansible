@@ -1,0 +1,11 @@
+{
+{% for host in groups['all'] | sort %}
+{% set h = hostvars[host] %}
+  "{{ h.ansible_host }}": {
+    "visible": true,
+    "color": "#67d300",
+    "address": "{{ h.ansible_host }}",
+    "user": "{{ h.ansible_user }}"
+  }{{ "," if not loop.last else "" }}
+{% endfor %}
+}

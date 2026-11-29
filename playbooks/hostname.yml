@@ -1,0 +1,5 @@
+---
+- name: Set hostnames
+  hosts: all
+  roles:
+    - role: hostname

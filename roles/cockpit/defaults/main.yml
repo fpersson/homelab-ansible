@@ -1,0 +1,3 @@
+---
+# defaults file for roles/cockpit
+cockpit_gateway: false

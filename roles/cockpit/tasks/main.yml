@@ -1,0 +1,41 @@
+---
+# tasks file for roles/cockpit
+- name: Install Cockpit packages
+  become: true
+  community.general.zypper:
+    name:
+      - cockpit
+      - cockpit-system
+      - cockpit-packages
+      - cockpit-repos
+      - cockpit-ws
+      - cockpit-bridge
+      - cockpit-storaged
+      - cockpit-snapshots
+      - cockpit-networkmanager
+    state: present
+  when: ansible_distribution in ["openSUSE Tumbleweed", "openSUSE Leap", "openSUSE MicroOS"]
+
+- name: Start and enable Cockpit service
+  become: true
+  ansible.builtin.systemd:
+    name: cockpit
+    enabled: true
+    state: started
+
+- name: Start and enable Cockpit socket
+  become: true
+  ansible.builtin.systemd:
+    name: cockpit.socket
+    enabled: true
+    state: started
+
+- name: Deploy Cockpit web UI configuration
+  become: true
+  ansible.builtin.template:
+    src: 99-webui.json.j2
+    dest: /etc/cockpit/machines.d/99-webui.json
+    owner: root
+    group: root
+    mode: '0644'
+  when: cockpit_gateway | bool

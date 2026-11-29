@@ -1,0 +1,27 @@
+---
+- name: First setup
+  hosts: all
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Require a limit
+      ansible.builtin.assert:
+        that: ansible_limit | default('') | length > 0
+        fail_msg: "Specify --limit, or use --limit all for all hosts."
+      tags: always
+
+    - name: Gather facts
+      ansible.builtin.setup:
+      tags: always
+
+  roles:
+    - role: hostname
+      tags: hostname
+    - role: update
+      tags: update
+    - role: docker
+      tags: docker
+    - role: cockpit
+      tags: cockpit
+    - role: reboot
+      tags: reboot
