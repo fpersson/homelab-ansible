@@ -1,0 +1,8 @@
+---
+traefik_path: /opt/traefik
+traefik_image: traefik:latest
+traefik_logname: traefik
+
+# Static configuration and routing rules are provided by inventory.
+traefik_static_config: {}
+traefik_dynamic_config: {}

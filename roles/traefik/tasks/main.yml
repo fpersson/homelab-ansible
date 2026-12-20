@@ -1,0 +1,64 @@
+---
+- name: Validate Traefik configuration
+  ansible.builtin.assert:
+    that:
+      - traefik_static_config is mapping
+      - traefik_static_config | length > 0
+      - traefik_dynamic_config is mapping
+    fail_msg: Provide traefik_static_config and optional traefik_dynamic_config in inventory.
+
+- name: Create Traefik directories with SELinux context
+  ansible.builtin.file:
+    path: "{{ item }}"
+    mode: "0755"
+    state: directory
+    setype: container_file_t
+    recurse: true
+  loop:
+    - "{{ traefik_path }}"
+    - "{{ traefik_path }}/certs"
+    - "{{ traefik_path }}/config"
+    - "{{ traefik_path }}/config/certs"
+
+- name: Ensure ACME storage exists with secure permissions
+  ansible.builtin.file:
+    path: "{{ traefik_path }}/certs/acme.json"
+    state: touch
+    owner: root
+    group: root
+    mode: "0600"
+    access_time: preserve
+    modification_time: preserve
+
+- name: Render Traefik Docker Compose file
+  ansible.builtin.template:
+    src: docker-compose.yaml.j2
+    dest: "{{ traefik_path }}/docker-compose.yaml"
+    mode: "0644"
+
+- name: Render Traefik dynamic configuration
+  ansible.builtin.template:
+    src: rules.yml.j2
+    dest: "{{ traefik_path }}/config/rules.yml"
+    mode: "0644"
+
+- name: Render Traefik static configuration
+  ansible.builtin.template:
+    src: traefik.yaml.j2
+    dest: "{{ traefik_path }}/config/traefik.yaml"
+    mode: "0644"
+  notify: Restart Traefik
+
+- name: Pull Traefik image for tagged updates
+  community.docker.docker_compose_v2_pull:
+    project_src: "{{ traefik_path }}"
+  when: "'traefik_update' in ansible_run_tags"
+  tags:
+    - traefik_update
+
+- name: Ensure Traefik is running
+  community.docker.docker_compose_v2:
+    project_src: "{{ traefik_path }}"
+    state: present
+  tags:
+    - traefik_update
